@@ -10,34 +10,42 @@ services:
     container_name: cmk_proxy
     restart: unless-stopped
     ports:
-      - "${PROXY_PORT:-80}:80"
+      - "${PROXY_HTTP_PORT:-80}:80"
+      #- "${PROXY_AGENT_REGISTRATION_PORT_SITE_1:-8001}:8001"
+      - "${PROXY_AGENT_REGISTRATION_PORT_SITE_2:-8002}:8002"
+      #- "${PROXY_AGENT_REGISTRATION_PORT_SITE_3:-8003}:8003"
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./nginx/logs:/var/log/nginx
     networks:
       - backend
+    depends_on:
+      #- site_1
+      - site_2
+      #- site_3
+
       
       
-  site_1:
-    image: checkmk/check-mk-community:${CMK_VERSION}
-    container_name: ${CMK_SITE_ID_1}
-    restart: unless-stopped
-    environment:
-      - CMK_PASSWORD=${CMK_DEFAULT_USER_PWD_SITE_1}
-      - TZ=Europe/Berlin
-      - CMK_SITE_ID=${CMK_SITE_ID_1}
-      - MAIL_RELAY_HOST=${MAIL_RELAY_HOST}
-    #ports:
-    #  - 8080:5000 #Webserver
-    #  - 8000:8000 #AgentReceiver
-    volumes:
-      - volume_site_1:/omd/sites
-      - ./checkmk/backups:/backups
-    tmpfs:
-      - /opt/omd/sites/${CMK_SITE_ID_1}/tmp:uid=1000,gid=1000
-    networks:
-      - backend
+  #site_1:
+  #  image: checkmk/check-mk-community:${CMK_VERSION}
+  #  container_name: ${CMK_SITE_ID_1}
+  #  restart: unless-stopped
+  #  environment:
+  #    - CMK_PASSWORD=${CMK_DEFAULT_USER_PWD_SITE_1}
+  #    - TZ=Europe/Berlin
+  #    - CMK_SITE_ID=${CMK_SITE_ID_1}
+  #    - MAIL_RELAY_HOST=${MAIL_RELAY_HOST}
+  #  #ports:
+  #  #  - 8080:5000 #Webserver
+  #  #  - 8000:8000 #AgentReceiver
+  #  volumes:
+  #    - volume_site_1:/omd/sites
+  #    - ./checkmk/backups:/backups
+  #  tmpfs:
+  #    - /opt/omd/sites/${CMK_SITE_ID_1}/tmp:uid=1000,gid=1000
+  #  networks:
+  #    - backend
 
   site_2:
     image: checkmk/check-mk-community:${CMK_VERSION}
@@ -58,23 +66,23 @@ services:
       - backend
 
 
-  site_3:
-    image: checkmk/check-mk-community:${CMK_VERSION}
-    container_name: ${CMK_SITE_ID_3}
-    restart: unless-stopped
-    environment:
-      - CMK_PASSWORD=${CMK_DEFAULT_USER_PWD_SITE_3}
-      - TZ=Europe/Berlin
-      - CMK_SITE_ID=${CMK_SITE_ID_3}
-      - MAIL_RELAY_HOST=${MAIL_RELAY_HOST}
-      - CMK_LIVESTATUS_TCP=${LIVESTATUS_TCP_SWITCH}
-    volumes:
-      - volume_site_3:/omd/sites
-      - ./checkmk/backups:/backups
-    tmpfs:
-      - /opt/omd/sites/${CMK_SITE_ID_3}/tmp:uid=1000,gid=1000
-    networks:
-      - backend
+  #site_3:
+  #  image: checkmk/check-mk-community:${CMK_VERSION}
+  #  container_name: ${CMK_SITE_ID_3}
+  #  restart: unless-stopped
+  #  environment:
+  #    - CMK_PASSWORD=${CMK_DEFAULT_USER_PWD_SITE_3}
+  #    - TZ=Europe/Berlin
+  #    - CMK_SITE_ID=${CMK_SITE_ID_3}
+  #    - MAIL_RELAY_HOST=${MAIL_RELAY_HOST}
+  #    - CMK_LIVESTATUS_TCP=${LIVESTATUS_TCP_SWITCH}
+  #  volumes:
+  #    - volume_site_3:/omd/sites
+  #    - ./checkmk/backups:/backups
+  #  tmpfs:
+  #    - /opt/omd/sites/${CMK_SITE_ID_3}/tmp:uid=1000,gid=1000
+  #  networks:
+  #    - backend
 
 
 # Necessario creare un named volume -> bind mount non disponibile a causa di presenza di file socket trattati diversamente tra Linux e Windows

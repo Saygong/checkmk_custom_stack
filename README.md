@@ -15,13 +15,15 @@ This makes it easy to support different environments or business units while kee
 
 ## Current architecture
 
-The project currently provisions three sites, represented by the following environment variables:
+The stack supports three site definitions, represented by the following environment variables:
 
 - `${CMK_SITE_ID_1}`
 - `${CMK_SITE_ID_2}`
 - `${CMK_SITE_ID_3}`
 
-All sites are exposed via a single NGINX entry point on port 80, which forwards traffic to the corresponding Checkmk site.
+Currently only `site_2` is enabled; `site_1` and `site_3` remain commented out in Docker Compose. The active site is exposed through NGINX on port 80.
+
+For agent registration, NGINX also publishes port `8001`, `8002` and `8003`. It forwards its TCP traffic directly to the Agent Receiver in their respective site. This preserves the Receiver's TLS certificate and protocol; configure the agent to register against the NGINX host on a specific port.
 
 ## Intended use
 
@@ -53,9 +55,7 @@ The structure is deliberately simple so it can grow into a larger distributed mo
 
 4. Open the reverse-proxy URL in a browser, for example:
 
-   - `http://localhost/${CMK_SITE_ID_1}/`
    - `http://localhost/${CMK_SITE_ID_2}/`
-   - `http://localhost/${CMK_SITE_ID_3}/`
 
 ## Notes
 
